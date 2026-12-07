@@ -15,4 +15,27 @@ swift run Flyby        # the development window
 scripts/test.sh        # the tests
 ```
 
+In the window: **N** skips to the next image, **F** toggles full screen, **Esc** or **Q** quits. Options for trying things out:
+
+| Option | Does |
+| --- | --- |
+| `--scene 180` | Seconds on each image (default 180) |
+| `--dissolve 4` | Seconds for the dissolve between images |
+| `--image 0` | Start on this image (0 Milky Way Core, 1 Orion, 2 Carina, 3 LMC, 4 Fornax A, 5 Abell 3128) |
+| `--seed 7` | Replay the same flights (the seed is printed at start) |
+| `--time-scale 6` | Run the clock faster |
+| `--flight-speed 2` | Fly faster than the calm default |
+| `--size 1600x900` | Window size in points |
+| `--fullscreen` | Start full screen |
+| `--debug` | Print position, zoom level and tile counts each second |
+| `--snapshot out-%t.png --at 10,30` | Save the screen (with the credit) at those times, then quit |
+
+## How it works
+
+- **Tiles** stream from STScI as needed, centre of the screen first, plus where the camera will be in a few seconds. Coarser levels are drawn underneath, so the screen is never blank. Tiles are kept on disk (`~/Library/Caches/FlybyRomanTelescope`, up to 2 GB), so the second time round costs nothing.
+- **Native resolution**: the camera zooms between one image pixel per screen pixel and about 2.8, never past native.
+- **Empty edges**: each image's ~2K overview is scanned for solid black canvas; the camera only goes where the whole screen is covered by data.
+- **Flight**: a smooth spline through waypoints about a screen apart, mostly ahead, biased toward busy regions, at about a screen width every 100 seconds.
+- **Credit**: a small title and credit in a bottom corner, moving to the other corner halfway through each image and at each dissolve.
+
 Image credit: NASA, STScI, Caltech/IPAC.
