@@ -47,6 +47,7 @@ public final class FlybyView: NSView, MTKViewDelegate {
     private let clockStart = CACurrentMediaTime()
     private var lastDebug = 0.0
     private var pendingSnapshots: [Double]
+    private var snapshotTimer: Timer?
 
     public init(frame: NSRect, options: Options = Options()) throws {
         self.options = options
@@ -69,6 +70,15 @@ public final class FlybyView: NSView, MTKViewDelegate {
         mtkView.autoresizingMask = [.width, .height]
         mtkView.delegate = self
         addSubview(mtkView)
+        if !options.snapshotTimes.isEmpty {
+            // Snapshots drive their own frames: the display's refresh, which
+            // normally paces drawing, stops while the display sleeps.
+            mtkView.isPaused = true
+            mtkView.enableSetNeedsDisplay = false
+            snapshotTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+                self?.mtkView.draw()
+            }
+        }
         credit.frame = bounds
         credit.showsClock = options.showsClock
         credit.autoresizingMask = [.width, .height]

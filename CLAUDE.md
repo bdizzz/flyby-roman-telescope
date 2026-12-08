@@ -15,7 +15,7 @@ A Swift package (macOS 14+, Swift 6). `FlybyCore` holds everything the app windo
 - `swift run Flyby` runs the development window from any checkout or worktree. No ports: nothing here is a web server.
 - `scripts/test.sh` runs the tests (plain `swift test` works when Xcode is selected; the script adds the flags the Command Line Tools need).
 - Before opening a PR: `swift build` and `scripts/test.sh`. CI runs the same on a macOS runner.
-- `swift run Flyby --snapshot /path/out-%t.png --at 10,30` saves frames (credit included) and quits: the way to check visual changes without screen recording. `--time-scale`, `--image`, `--seed` and `--debug` help too (README lists them all).
+- `swift run Flyby --snapshot /path/out-%t.png --at 10,30` saves frames (credit included) and quits: the way to check visual changes without screen recording. It draws on its own timer, so it works even with the display asleep. `--time-scale`, `--image`, `--seed` and `--debug` help too (README lists them all).
 - Shaders are compiled from source at runtime (`Renderer.source`), since the Command Line Tools have no `metal` compiler.
 - The screensaver host (`legacyScreenSaver`) keeps old code loaded until it quits, and since macOS 14 often isn't told to stop; the saver pauses on the `com.apple.screensaver.willstop` notification. After installing, `killall legacyScreenSaver` if the old version still shows.
 - Fades and timing run on the view's own clock, not AppKit animations, so they behave the same inside the screensaver host.

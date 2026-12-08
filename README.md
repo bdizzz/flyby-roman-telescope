@@ -2,13 +2,66 @@
 
 A macOS screensaver that slowly flies around the first images from NASA's Nancy Grace Roman Space Telescope, at native resolution (one image pixel per screen pixel), in the spirit of the Apple TV and macOS aerial screensavers.
 
+![The screensaver flying over the Carina Nebula Complex, with the image's title and credit in the bottom-left corner](docs/screenshot.jpg)
+
 - Pans and zooms slowly around each image, keeping clear of the empty, dataless edges of the mosaics.
 - After a few minutes, dissolves to the next image.
 - A small credit sits in a bottom corner, switching sides now and then.
 
-The images (up to about 10 gigapixels) are streamed as Deep Zoom tiles from STScI, the same ones behind NASA's pan/zoom viewer at https://science.nasa.gov/mission/roman-space-telescope/first-images/.
+## The images
+
+All six come from NASA's [Roman Space Telescope first images](https://science.nasa.gov/mission/roman-space-telescope/first-images/). The screensaver streams them, up to about 10 gigapixels each, as the same Deep Zoom tiles that page's pan-and-zoom viewer uses, served by the Space Telescope Science Institute (STScI). Nothing is bundled with it.
+
+| Image | Credit |
+| --- | --- |
+| Milky Way Core | NASA, STScI, Caltech/IPAC |
+| Orion Nebula | NASA, STScI, Caltech/IPAC |
+| Carina Nebula Complex | NASA, STScI, Caltech/IPAC |
+| Large Magellanic Cloud Core | NASA, STScI, Caltech/IPAC |
+| Ghostly Galaxy Fornax A | NASA, STScI, Caltech/IPAC |
+| Abell 3128 Galaxy Cluster | NASA, Caltech/IPAC, STScI |
+
+The screensaver shows each image's title and credit while it's on screen. This project isn't affiliated with or endorsed by NASA or STScI.
+
+## Building it
+
+You need macOS 14 (Sonoma) or later and a Swift 6 toolchain. Apple's free **Command Line Tools** are enough; a full Xcode works too but isn't needed, and neither is an Apple Developer account.
+
+### 1. Get the Command Line Tools
+
+Check whether they're installed:
+
+```sh
+xcode-select -p      # prints a path, such as /Library/Developer/CommandLineTools, if installed
+swift --version      # should say Swift version 6.0 or later
+```
+
+If `xcode-select -p` prints an error, install them:
+
+```sh
+xcode-select --install
+```
+
+A dialog asks to install the tools; click **Install** and wait for it to finish (a few minutes), then run `swift --version` again.
+
+If `swift --version` shows a version older than 6, update the tools in System Settings → General → Software Update. If `xcode-select -p` points at an Xcode that's no longer there, `sudo xcode-select --reset` points it back at what is installed.
+
+### 2. Get the code and build it
+
+```sh
+gh repo clone bdizzz/flyby-roman-telescope     # or: git clone https://github.com/bdizzz/flyby-roman-telescope.git
+cd flyby-roman-telescope
+swift build
+scripts/test.sh
+```
+
+There are no dependencies to download. `scripts/test.sh` runs `swift test`, adding the paths the test framework needs when only the Command Line Tools are installed.
+
+The images stream from STScI as they're shown, so the screensaver needs an internet connection; it keeps up to 2 GB of tiles on disk so replays don't download again.
 
 ## Installing the screensaver
+
+From the checkout:
 
 ```sh
 scripts/build-saver.sh --install
@@ -21,11 +74,12 @@ That builds `Flyby Roman Telescope.saver`, copies it to `~/Library/Screen Savers
 
 It's signed ad hoc, so it runs on the Mac that built it. Sharing it needs a Developer ID and notarisation.
 
-## Running it
+## Running it in a window
+
+For development, the same flight runs in an ordinary window:
 
 ```sh
-swift run Flyby        # the development window
-scripts/test.sh        # the tests
+swift run Flyby
 ```
 
 In the window: **N** skips to the next image, **F** toggles full screen, **Esc** or **Q** quits. Options for trying things out:
