@@ -13,7 +13,6 @@ final class TileStore {
 
     let dzi: DeepZoomImage
     private let loader: MTKTextureLoader
-    private let session: URLSession
     private var textures: [Key: (texture: MTLTexture, lastUsed: UInt64)] = [:]
     private var inflight: Set<Key> = []
     private var failedUntil: [Key: Double] = [:]
@@ -25,10 +24,9 @@ final class TileStore {
     var cachedCount: Int { textures.count }
     var inflightCount: Int { inflight.count }
 
-    init(dzi: DeepZoomImage, device: MTLDevice, session: URLSession) {
+    init(dzi: DeepZoomImage, device: MTLDevice) {
         self.dzi = dzi
         loader = MTKTextureLoader(device: device)
-        self.session = session
     }
 
     func beginFrame() { frame += 1 }
@@ -60,13 +58,10 @@ final class TileStore {
     private func load(_ key: Key) {
         inflight.insert(key)
         let url = dzi.tileURL(level: key.level, column: key.column, row: key.row)
-        let loader = loader, session = session
+        let loader = loader
         Task {
             do {
-                let (data, response) = try await session.data(from: url)
-                if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-                    throw URLError(.badServerResponse)
-                }
+                let data = try await Network.data(from: url)
                 let texture = try await loader.newTexture(data: data, options: [
                     .SRGB: false,
                     .generateMipmaps: true,

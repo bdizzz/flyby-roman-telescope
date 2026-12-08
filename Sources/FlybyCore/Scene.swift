@@ -30,9 +30,8 @@ final class Scene {
     @MainActor
     func load(device: MTLDevice, viewport: CGSize) async {
         do {
-            let session = Network.session
-            let dzi = try await DeepZoomImage.load(image.manifestURL, session: session)
-            let overview = try await Overview.load(dzi, session: session)
+            let dzi = try await DeepZoomImage.load(image.manifestURL)
+            let overview = try await Overview.load(dzi)
             let texture = try await MTKTextureLoader(device: device).newTexture(cgImage: overview.image, options: [
                 .SRGB: false, .generateMipmaps: true, .allocateMipmaps: true,
                 .textureStorageMode: MTLStorageMode.private.rawValue,
@@ -40,7 +39,7 @@ final class Scene {
             self.dzi = dzi
             self.overview = overview
             overviewTexture = texture
-            tiles = TileStore(dzi: dzi, device: device, session: session)
+            tiles = TileStore(dzi: dzi, device: device)
             plan(viewport: viewport)
         } catch {
             NSLog("Flyby: couldn't load \(image.title): \(error)")

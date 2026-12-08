@@ -119,8 +119,8 @@ extension DeepZoomImage {
     }
 
     /// Fetches and parses a manifest.
-    public static func load(_ url: URL, session: URLSession) async throws -> DeepZoomImage {
-        let (data, _) = try await session.data(from: url)
+    public static func load(_ url: URL) async throws -> DeepZoomImage {
+        let data = try await Network.data(from: url)
         return try parse(data, manifestURL: url)
     }
 }
