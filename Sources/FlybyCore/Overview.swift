@@ -20,14 +20,14 @@ public struct Overview: @unchecked Sendable {
         DataMask(width: width, height: height, rgba: rgba, bytesPerRow: width * 4)
     }
 
-    public static func load(_ dzi: DeepZoomImage, session: URLSession, maxSize: Int = 2048) async throws -> Overview {
+    public static func load(_ dzi: DeepZoomImage, maxSize: Int = 2048) async throws -> Overview {
         let level = dzi.overviewLevel(maxSize: maxSize)
         let (columns, rows) = dzi.tileCount(atLevel: level)
         let tiles = try await withThrowingTaskGroup(of: (Int, Int, Data).self) { group in
             for c in 0..<columns {
                 for r in 0..<rows {
                     group.addTask {
-                        let (data, _) = try await session.data(from: dzi.tileURL(level: level, column: c, row: r))
+                        let data = try await Network.data(from: dzi.tileURL(level: level, column: c, row: r))
                         return (c, r, data)
                     }
                 }

@@ -17,6 +17,8 @@ public final class FlybyView: NSView, MTKViewDelegate {
         public var showsClock = false
         /// Off: each image keeps one scale for its whole flight and only pans.
         public var zoomsWhilePanning = true
+        /// Saves every downloaded tile for good, so nothing downloads twice.
+        public var keepsImages = false
         /// Which catalog image to start on; random when nil.
         public var startIndex: Int?
         public var seed = UInt64.random(in: 1...UInt64.max)
@@ -51,6 +53,7 @@ public final class FlybyView: NSView, MTKViewDelegate {
 
     public init(frame: NSRect, options: Options = Options()) throws {
         self.options = options
+        Network.keepsImages = options.keepsImages
         guard let device = MTLCreateSystemDefaultDevice() else { throw NSError(domain: "Flyby", code: 1) }
         mtkView = MTKView(frame: frame, device: device)
         mtkView.colorPixelFormat = .bgra8Unorm

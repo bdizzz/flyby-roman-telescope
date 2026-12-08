@@ -57,7 +57,7 @@ scripts/test.sh
 
 There are no dependencies to download. `scripts/test.sh` runs `swift test`, adding the paths the test framework needs when only the Command Line Tools are installed.
 
-The images stream from STScI as they're shown, so the screensaver needs an internet connection; it keeps up to 2 GB of tiles on disk so replays don't download again.
+The images stream from STScI as they're shown, so the screensaver needs an internet connection; it keeps up to 2 GB of tiles on disk so replays don't download again, or all of them with **Keep downloaded images** on.
 
 ## Installing the screensaver
 
@@ -71,6 +71,7 @@ That builds `Flyby Roman Telescope.saver`, copies it to `~/Library/Screen Savers
 
 - **Show clock**: the time, in the bottom corner opposite the credit.
 - **Zoom while panning**: on, the zoom drifts as it flies; off, each image keeps one scale and only pans.
+- **Keep downloaded images**: saves every tile it shows, so nothing downloads twice. Off (the default), it keeps only the most recent 2 GB of tiles in its cache. On, the saved images take about 1 GB per hour of screensaver on a 4K screen at first, growing more slowly as it revisits places, up to about 13 GB once it has covered every part of all six images (9 GB of that is the Milky Way core). Turning it off deletes them.
 
 It's signed ad hoc, so it runs on the Mac that built it. Sharing it needs a Developer ID and notarisation.
 
@@ -94,6 +95,7 @@ In the window: **N** skips to the next image, **F** toggles full screen, **Esc**
 | `--flight-speed 2` | Fly faster than the calm default |
 | `--clock` | Show the clock (the screensaver's Show clock option) |
 | `--no-zoom` | Keep one scale per image (Zoom while panning off) |
+| `--keep-images` | Save tiles for good (Keep downloaded images), in `~/Library/Application Support/FlybyRomanTelescope/Images` |
 | `--size 1600x900` | Window size in points |
 | `--fullscreen` | Start full screen |
 | `--debug` | Print position, zoom level and tile counts each second |
@@ -101,7 +103,7 @@ In the window: **N** skips to the next image, **F** toggles full screen, **Esc**
 
 ## How it works
 
-- **Tiles** stream from STScI as needed, centre of the screen first, plus where the camera will be in a few seconds. Coarser levels are drawn underneath, so the screen is never blank. Tiles are kept on disk (`~/Library/Caches/FlybyRomanTelescope`, up to 2 GB), so the second time round costs nothing.
+- **Tiles** stream from STScI as needed, centre of the screen first, plus where the camera will be in a few seconds. Coarser levels are drawn underneath, so the screen is never blank. Tiles are kept on disk (`~/Library/Caches/FlybyRomanTelescope`, up to 2 GB), so the second time round costs nothing. With **Keep downloaded images** on they go to Application Support instead, for good.
 - **Native resolution**: the camera zooms between one image pixel per screen pixel and about 2.8, never past native.
 - **Empty edges**: each image's ~2K overview is scanned for solid black canvas; the camera only goes where the whole screen is covered by data.
 - **Flight**: a smooth spline through waypoints about a screen apart, mostly ahead, biased toward busy regions, at about a screen width every 100 seconds.

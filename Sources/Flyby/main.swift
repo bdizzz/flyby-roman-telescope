@@ -4,7 +4,7 @@ import FlybyCore
 // The development window: the screensaver in an ordinary window.
 //
 //   swift run Flyby [--scene SECONDS] [--dissolve SECONDS] [--time-scale X] [--flight-speed X]
-//                   [--clock] [--no-zoom] [--image N] [--seed N] [--size WxH] [--fullscreen] [--debug]
+//                   [--clock] [--no-zoom] [--keep-images] [--image N] [--seed N] [--size WxH] [--fullscreen] [--debug]
 //                   [--snapshot PATH-with-%t.png --at T1,T2,...]
 //
 // Keys: N skips to the next image, F toggles full screen, Esc or Q quits.
@@ -23,6 +23,7 @@ while let arg = args.first {
     case "--flight-speed": options.flightSpeed = Double(value()) ?? 1
     case "--clock": options.showsClock = true
     case "--no-zoom": options.zoomsWhilePanning = false
+    case "--keep-images": options.keepsImages = true
     case "--image": options.startIndex = Int(value())
     case "--seed": options.seed = UInt64(value()) ?? options.seed
     case "--debug": options.debug = true
