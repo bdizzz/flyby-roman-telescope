@@ -15,6 +15,9 @@ A Swift package (macOS 14+, Swift 6). `FlybyCore` holds everything the app windo
 - `swift run Flyby` runs the development window from any checkout or worktree. No ports: nothing here is a web server.
 - `scripts/test.sh` runs the tests (plain `swift test` works when Xcode is selected; the script adds the flags the Command Line Tools need).
 - Before opening a PR: `swift build` and `scripts/test.sh`. CI runs the same on a macOS runner.
+- `swift run Flyby --snapshot /path/out-%t.png --at 10,30` saves frames (credit included) and quits: the way to check visual changes without screen recording. `--time-scale`, `--image`, `--seed` and `--debug` help too (README lists them all).
+- Shaders are compiled from source at runtime (`Renderer.source`), since the Command Line Tools have no `metal` compiler.
+- Fades and timing run on the view's own clock, not AppKit animations, so they behave the same inside the screensaver host.
 - The images are NASA/STScI Deep Zoom pyramids streamed from `stsci-opo.org` (`<id>/manifest.dzi`, tiles in `manifest_files/<level>/<col>_<row>.jpg`). Each image shows a small credit in a bottom corner.
 
 ## Notes, tasks and the board

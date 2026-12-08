@@ -15,5 +15,8 @@ let package = Package(
         // A plain Mac app window running the same code, for development.
         .executableTarget(name: "Flyby", dependencies: ["FlybyCore"]),
         .testTarget(name: "FlybyCoreTests", dependencies: ["FlybyCore"]),
-    ]
+    ],
+    // AppKit and Metal code reads more simply without Swift 6's strict
+    // concurrency checks; everything that touches them runs on the main thread.
+    swiftLanguageModes: [.v5]
 )

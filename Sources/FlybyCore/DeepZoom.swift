@@ -80,3 +80,47 @@ private final class ManifestParser: NSObject, XMLParserDelegate {
         }
     }
 }
+
+extension DeepZoomImage {
+    /// Full-resolution pixels per pixel of `level`.
+    public func scale(ofLevel level: Int) -> Double {
+        Double(1 << (maxLevel - level))
+    }
+
+    /// The level to draw at a zoom of `zoom` image pixels per screen pixel:
+    /// the coarsest level that still has at least one pixel per screen pixel.
+    public func level(forZoom zoom: Double) -> Int {
+        let steps = Int(floor(log2(max(zoom, 1)) + 1e-9))
+        return max(0, maxLevel - steps)
+    }
+
+    /// The coarsest level that fits within `maxSize` pixels on its longer side.
+    public func overviewLevel(maxSize: Int = 2048) -> Int {
+        var level = maxLevel
+        while level > 0 {
+            let s = size(atLevel: level)
+            if max(s.width, s.height) <= maxSize { break }
+            level -= 1
+        }
+        return level
+    }
+
+    /// The pixel the tile's image starts at, in `level` pixels: a tile carries
+    /// `overlap` extra pixels on every side that has a neighbour.
+    public func tileOrigin(column: Int, row: Int) -> (x: Int, y: Int) {
+        (column * tileSize - (column > 0 ? overlap : 0), row * tileSize - (row > 0 ? overlap : 0))
+    }
+
+    /// The part of the image a tile is responsible for, without overlap, in `level` pixels.
+    public func tileInterior(level: Int, column: Int, row: Int) -> (x: Int, y: Int, width: Int, height: Int) {
+        let s = size(atLevel: level)
+        let x = column * tileSize, y = row * tileSize
+        return (x, y, min(tileSize, s.width - x), min(tileSize, s.height - y))
+    }
+
+    /// Fetches and parses a manifest.
+    public static func load(_ url: URL, session: URLSession) async throws -> DeepZoomImage {
+        let (data, _) = try await session.data(from: url)
+        return try parse(data, manifestURL: url)
+    }
+}
