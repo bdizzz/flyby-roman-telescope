@@ -40,6 +40,9 @@ while let arg = args.first {
 if options.snapshotPath != nil, options.snapshotTimes.isEmpty { options.snapshotTimes = [20] }
 options.onSnapshotsDone = { NSApp.terminate(nil) }
 print("Seed \(options.seed)")
+// Keep App Nap from slowing a snapshot run that nobody's looking at.
+let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical],
+                                                     reason: "Flyby is running")
 
 final class Window: NSWindow {
     var flyby: FlybyView?

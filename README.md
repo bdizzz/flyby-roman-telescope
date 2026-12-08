@@ -2,11 +2,26 @@
 
 A macOS screensaver that slowly flies around the first images from NASA's Nancy Grace Roman Space Telescope, at native resolution (one image pixel per screen pixel), in the spirit of the Apple TV and macOS aerial screensavers.
 
+![The screensaver flying over the Carina Nebula Complex, with the image's title and credit in the bottom-left corner](docs/screenshot.jpg)
+
 - Pans and zooms slowly around each image, keeping clear of the empty, dataless edges of the mosaics.
 - After a few minutes, dissolves to the next image.
 - A small credit sits in a bottom corner, switching sides now and then.
 
-The images (up to about 10 gigapixels) are streamed as Deep Zoom tiles from STScI, the same ones behind NASA's pan/zoom viewer at https://science.nasa.gov/mission/roman-space-telescope/first-images/.
+## The images
+
+All six come from NASA's [Roman Space Telescope first images](https://science.nasa.gov/mission/roman-space-telescope/first-images/). The screensaver streams them, up to about 10 gigapixels each, as the same Deep Zoom tiles that page's pan-and-zoom viewer uses, served by the Space Telescope Science Institute (STScI). Nothing is bundled with it.
+
+| Image | Credit |
+| --- | --- |
+| Milky Way Core | NASA, STScI, Caltech/IPAC |
+| Orion Nebula | NASA, STScI, Caltech/IPAC |
+| Carina Nebula Complex | NASA, STScI, Caltech/IPAC |
+| Large Magellanic Cloud Core | NASA, STScI, Caltech/IPAC |
+| Ghostly Galaxy Fornax A | NASA, STScI, Caltech/IPAC |
+| Abell 3128 Galaxy Cluster | NASA, Caltech/IPAC, STScI |
+
+The screensaver shows each image's title and credit while it's on screen. This project isn't affiliated with or endorsed by NASA or STScI.
 
 ## Building it
 
