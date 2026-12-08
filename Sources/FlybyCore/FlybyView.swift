@@ -13,6 +13,10 @@ public final class FlybyView: NSView, MTKViewDelegate {
         public var timeScale = 1.0
         /// Flies faster or slower than the calm default.
         public var flightSpeed = 1.0
+        /// Shows the time in the bottom corner opposite the credit.
+        public var showsClock = false
+        /// Off: each image keeps one scale for its whole flight and only pans.
+        public var zoomsWhilePanning = true
         /// Which catalog image to start on; random when nil.
         public var startIndex: Int?
         public var seed = UInt64.random(in: 1...UInt64.max)
@@ -66,6 +70,7 @@ public final class FlybyView: NSView, MTKViewDelegate {
         mtkView.delegate = self
         addSubview(mtkView)
         credit.frame = bounds
+        credit.showsClock = options.showsClock
         credit.autoresizingMask = [.width, .height]
         addSubview(credit)
     }
@@ -78,10 +83,17 @@ public final class FlybyView: NSView, MTKViewDelegate {
     private func makeScene() -> Scene {
         let image = order[orderIndex % order.count]
         orderIndex += 1
-        let scene = Scene(image: image, seed: rng.next(), flightSpeed: options.flightSpeed)
+        let scene = Scene(image: image, seed: rng.next(), flightSpeed: options.flightSpeed,
+                          zoomsWhilePanning: options.zoomsWhilePanning)
         let device = renderer.device, viewport = viewport
         Task { @MainActor in await scene.load(device: device, viewport: viewport) }
         return scene
+    }
+
+    /// Stops drawing (and so fetching tiles) until resumed.
+    public var isPaused: Bool {
+        get { mtkView.isPaused }
+        set { mtkView.isPaused = newValue }
     }
 
     /// Ends the current image now (the next one dissolves in once it's ready).

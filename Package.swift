@@ -7,6 +7,8 @@ let package = Package(
     products: [
         .library(name: "FlybyCore", targets: ["FlybyCore"]),
         .executable(name: "Flyby", targets: ["Flyby"]),
+        // The screensaver's code; scripts/build-saver.sh wraps it in a .saver bundle.
+        .library(name: "FlybySaver", type: .dynamic, targets: ["FlybySaver"]),
     ],
     targets: [
         // Everything the app window and the screensaver share: Deep Zoom
@@ -14,6 +16,8 @@ let package = Package(
         .target(name: "FlybyCore"),
         // A plain Mac app window running the same code, for development.
         .executableTarget(name: "Flyby", dependencies: ["FlybyCore"]),
+        // The ScreenSaverView that System Settings loads, and its Options sheet.
+        .target(name: "FlybySaver", dependencies: ["FlybyCore"]),
         .testTarget(name: "FlybyCoreTests", dependencies: ["FlybyCore"]),
     ],
     // AppKit and Metal code reads more simply without Swift 6's strict
