@@ -2,10 +2,21 @@ import AppKit
 
 /// The image's title and credit, small, in a bottom corner. It moves to the
 /// other corner now and then (fading out and back in), so nothing sits in
-/// one place on the screen for long.
+/// one place on the screen for long. The clock, when it's on, sits in the
+/// opposite corner and moves with it.
 final class CreditView: NSView {
     private let title = NSTextField(labelWithString: "")
     private let credit = NSTextField(labelWithString: "")
+    private let clock = NSTextField(labelWithString: "")
+    private let clockFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.timeStyle = .short
+        f.dateStyle = .none
+        return f
+    }()
+    var showsClock = false {
+        didSet { clock.isHidden = !showsClock }
+    }
     private(set) var onRight = false
     private var image: CatalogImage?
 
@@ -17,13 +28,16 @@ final class CreditView: NSView {
         shadow.shadowColor = NSColor.black.withAlphaComponent(0.8)
         shadow.shadowBlurRadius = 4
         shadow.shadowOffset = .zero
+        let clockFont = NSFont.monospacedDigitSystemFont(ofSize: 30, weight: .light)
         for (label, font, alpha) in [(title, NSFont.systemFont(ofSize: 15, weight: .semibold), 0.85),
-                                     (credit, NSFont.systemFont(ofSize: 11, weight: .regular), 0.6)] {
+                                     (credit, NSFont.systemFont(ofSize: 11, weight: .regular), 0.6),
+                                     (clock, clockFont, 0.8)] {
             label.font = font
             label.textColor = NSColor.white.withAlphaComponent(alpha)
             label.shadow = shadow
             addSubview(label)
         }
+        clock.isHidden = true
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -62,6 +76,13 @@ final class CreditView: NSView {
                 alpha = out
             }
         }
+        if showsClock {
+            let now = clockFormat.string(from: Date())
+            if now != clock.stringValue {
+                clock.stringValue = now
+                layoutLabels()
+            }
+        }
         if abs(alphaValue - alpha) > 0.001 { alphaValue = alpha }
     }
 
@@ -78,12 +99,16 @@ final class CreditView: NSView {
         let x = onRight ? bounds.width - margin - width : margin
         credit.frame.origin = NSPoint(x: onRight ? x + width - credit.frame.width : x, y: margin)
         title.frame.origin = NSPoint(x: onRight ? x + width - title.frame.width : x, y: margin + credit.frame.height)
+        // The clock's baseline lines up with the credit's last line.
+        clock.sizeToFit()
+        clock.frame.origin = NSPoint(x: onRight ? margin : bounds.width - margin - clock.frame.width,
+                                     y: margin - 4)
     }
 
     /// Draws the credit into a snapshot, as it appears on screen.
     func render(into ctx: CGContext, scale: CGFloat) {
         guard alphaValue > 0.01 else { return }
-        for label in [title, credit] {
+        for label in [title, credit] + (showsClock ? [clock] : []) {
             let text = NSAttributedString(string: label.stringValue, attributes: [
                 .font: label.font!, .foregroundColor: label.textColor!.withAlphaComponent(label.textColor!.alphaComponent * alphaValue),
                 .shadow: label.shadow!,

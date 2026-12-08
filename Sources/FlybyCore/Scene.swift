@@ -7,6 +7,7 @@ final class Scene {
     let image: CatalogImage
     let seed: UInt64
     let flightSpeed: Double
+    let zoomsWhilePanning: Bool
     private(set) var dzi: DeepZoomImage?
     private(set) var overview: Overview?
     private(set) var overviewTexture: MTLTexture?
@@ -19,10 +20,11 @@ final class Scene {
 
     var isReady: Bool { path != nil }
 
-    init(image: CatalogImage, seed: UInt64, flightSpeed: Double) {
+    init(image: CatalogImage, seed: UInt64, flightSpeed: Double, zoomsWhilePanning: Bool = true) {
         self.image = image
         self.seed = seed
         self.flightSpeed = flightSpeed
+        self.zoomsWhilePanning = zoomsWhilePanning
     }
 
     @MainActor
@@ -49,9 +51,10 @@ final class Scene {
     /// (Re)plans the flight for a screen of `viewport` pixels.
     func plan(viewport: CGSize) {
         guard let dzi, let overview, viewport.width > 0 else { return }
-        let planner = FlightPlanner(imageWidth: Double(dzi.width), imageHeight: Double(dzi.height),
+        var planner = FlightPlanner(imageWidth: Double(dzi.width), imageHeight: Double(dzi.height),
                                     mask: overview.mask, maskScale: overview.scale,
                                     viewportWidth: viewport.width, viewportHeight: viewport.height)
+        planner.zoomsWhilePanning = zoomsWhilePanning
         path = FlightPath(planner: planner, seed: seed, speed: flightSpeed)
         if path == nil { failed = true }
     }

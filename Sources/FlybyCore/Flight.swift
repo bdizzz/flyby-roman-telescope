@@ -47,6 +47,8 @@ public struct FlightPlanner: Sendable {
     public var maxLogZoom: Double = 1.5
     /// The share of the screen allowed to be empty canvas.
     public var maxEmpty: Double = 0.002
+    /// Off: the camera keeps the zoom it starts with and only pans.
+    public var zoomsWhilePanning = true
 
     public init(imageWidth: Double, imageHeight: Double, mask: DataMask, maskScale: Double,
                 viewportWidth: Double, viewportHeight: Double) {
@@ -117,7 +119,9 @@ public struct FlightPlanner: Sendable {
                 let angle = (heading ?? Double.random(in: -Double.pi...Double.pi, using: &rng))
                     + Double.random(in: -spread...spread, using: &rng)
                 let distance = Double.random(in: 0.5...1.2, using: &rng) * viewportWidth * current.zoom
-                let logZoom = min(maxLogZoom, max(0, current.logZoom + Double.random(in: -0.6...0.6, using: &rng)))
+                let logZoom = zoomsWhilePanning
+                    ? min(maxLogZoom, max(0, current.logZoom + Double.random(in: -0.6...0.6, using: &rng)))
+                    : current.logZoom
                 let p = Pose(x: current.x + cos(angle) * distance, y: current.y + sin(angle) * distance,
                              logZoom: logZoom)
                 guard isValid(p, pad: 1.1), isClearPath(current, p) else { continue }

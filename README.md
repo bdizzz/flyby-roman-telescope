@@ -8,6 +8,19 @@ A macOS screensaver that slowly flies around the first images from NASA's Nancy 
 
 The images (up to about 10 gigapixels) are streamed as Deep Zoom tiles from STScI, the same ones behind NASA's pan/zoom viewer at https://science.nasa.gov/mission/roman-space-telescope/first-images/.
 
+## Installing the screensaver
+
+```sh
+scripts/build-saver.sh --install
+```
+
+That builds `Flyby Roman Telescope.saver`, copies it to `~/Library/Screen Savers`, and restarts the screensaver host so it picks up the new code. Then choose it in System Settings → Screen Saver. Its **Options** have:
+
+- **Show clock**: the time, in the bottom corner opposite the credit.
+- **Zoom while panning**: on, the zoom drifts as it flies; off, each image keeps one scale and only pans.
+
+It's signed ad hoc, so it runs on the Mac that built it. Sharing it needs a Developer ID and notarisation.
+
 ## Running it
 
 ```sh
@@ -25,6 +38,8 @@ In the window: **N** skips to the next image, **F** toggles full screen, **Esc**
 | `--seed 7` | Replay the same flights (the seed is printed at start) |
 | `--time-scale 6` | Run the clock faster |
 | `--flight-speed 2` | Fly faster than the calm default |
+| `--clock` | Show the clock (the screensaver's Show clock option) |
+| `--no-zoom` | Keep one scale per image (Zoom while panning off) |
 | `--size 1600x900` | Window size in points |
 | `--fullscreen` | Start full screen |
 | `--debug` | Print position, zoom level and tile counts each second |

@@ -68,4 +68,23 @@ func discPlanner() -> FlightPlanner {
             }
         }
     }
+
+    @Test func noZoomKeepsOneScale() throws {
+        var planner = discPlanner()
+        planner.zoomsWhilePanning = false
+        for seed in 1...5 {
+            let path = try #require(FlightPath(planner: planner, seed: UInt64(seed), speed: 3))
+            let start = path.pose(at: 0)
+            var previous = start
+            for i in 1...600 {
+                let pose = path.pose(at: Double(i) * 0.5)
+                #expect(abs(pose.logZoom - start.logZoom) < 1e-9, "seed \(seed) at \(Double(i) * 0.5)s")
+                let r = planner.viewRect(pose)
+                let empty = planner.mask.emptyFraction(x0: r.x0 / 64, y0: r.y0 / 64, x1: r.x1 / 64, y1: r.y1 / 64)
+                #expect(empty < 0.02)
+                #expect(hypot(pose.x - previous.x, pose.y - previous.y) / pose.zoom < 400)
+                previous = pose
+            }
+        }
+    }
 }
